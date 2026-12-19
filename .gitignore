@@ -50,3 +50,13 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Local secrets for the PAT .env builder
+.env
+.env.*
+!.env.example
+.secrets/
+
+# Python
+__pycache__/
+*.pyc
