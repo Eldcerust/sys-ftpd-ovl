@@ -76,6 +76,19 @@
   branches for stopped daemon / missing config / unset credentials; triage
   table in the doc.
 
+## Filed issues
+
+Created on the fork with `scripts/pat_env_builder.py exec -- gh issue create`
+(encrypted PAT store; the fork initially had issues disabled and was enabled
+via `PATCH repos/Eldcerust/sys-ftpd-ovl has_issues=true`):
+
+- #1 FTP cannot be enabled from this overlay: root cause and fix path —
+  <https://github.com/Eldcerust/sys-ftpd-ovl/issues/1>
+- #2 Add exhaustive overlay logging and read-only update check —
+  <https://github.com/Eldcerust/sys-ftpd-ovl/issues/2>
+- #3 Add fragmented encrypted GitHub PAT store and .env builder —
+  <https://github.com/Eldcerust/sys-ftpd-ovl/issues/3>
+
 ## Verification evidence
 
 - Multiloop lane `ftpd-ovl/logging-audit`: baseline 7 open items; progress
