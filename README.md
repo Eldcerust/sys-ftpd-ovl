@@ -8,21 +8,38 @@ Made it for my personal use
 ### Screenshot
 ![](https://gbatemp.net/proxy.php?image=https%3A%2F%2Fi.gyazo.com%2F50c537fc9fe3bd6d8cf91802586e3676.jpg&hash=a2328c327baacd6ab25774a4d0fa2a0d)
 
-### Compil
+### Build
+
+The libtesla headers used by this fork are vendored in `include/` (from
+`WerWolv/libtesla` master `f766e9b`, patched for current libnx / GCC 15:
+`ScissoringConfig` constructors and a `std::memcpy` font cache key). Requires
+devkitPro with `switch-dev` (devkitA64 + libnx) and GNU make:
 
 ```
-$ git clone --recursice https://github.com/SegFault42/sys-ftpd-ovl
-$ cd sys-ftp-ovld
+$ git clone https://github.com/Eldcerust/sys-ftpd-ovl
+$ cd sys-ftpd-ovl
 $ make
 ```
 
+Using the official devkitPro Docker image:
+
+```
+$ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -v "$PWD":/work/sys-ftpd-ovl -w /work/sys-ftpd-ovl \
+    devkitpro/devkita64:20260219 bash -lc 'make'
+```
+
+Output: `sys-ftpd-ovl.ovl` (this fork is version 1.1.0).
+
 ### Download
 
-https://github.com/SegFault42/sys-ftpd-ovl/releases/download/1.0/sys-ftpd-ovl.ovl
+https://github.com/Eldcerust/sys-ftpd-ovl/releases/download/1.1.0/sys-ftpd-ovl-1.1.0.zip
 
 ### Installation
 
-Copy sys-ftpd-ovl.ovl to /switch/.ovl
+Extract `sys-ftpd-ovl-1.1.0.zip` to the root of your SD card so the overlay
+lands at `sd:/switch/.overlays/sys-ftpd-ovl.ovl`, or copy
+`sys-ftpd-ovl.ovl` to `/switch/.overlays/` manually.
 
 ### Logging
 

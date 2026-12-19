@@ -60,3 +60,10 @@ dkms.conf
 # Python
 __pycache__/
 *.pyc
+
+# Build output
+build/
+dist/
+*.ovl
+*.nacp
+*.nro

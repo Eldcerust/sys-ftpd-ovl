@@ -4,9 +4,11 @@
 
 - Fork: <https://github.com/Eldcerust/sys-ftpd-ovl> (from `SegFault42/sys-ftpd-ovl`)
 - Local clone: `/home/alvin/Documents/Random/sys-ftpd-ovl`
-- Branch: `logging-audit`; remotes `origin` = fork, `upstream` = SegFault42/sys-ftpd-ovl
+- Branch: `logging-audit` (merged to `master` for release `1.1.0`); remotes `origin` = fork, `upstream` = SegFault42/sys-ftpd-ovl
 - Upstream commit analyzed: `3d3a468` (tag 1.0.2; Makefile `APP_VERSION 1.0.1`)
-- `libs/libtesla` submodule: `66285245361a02e5480c7bb7dac9ef6449ae6181`
+- Fork version: `1.1.0` (`Makefile` and `OVL_VERSION`)
+- `libs/libtesla` submodule: fast-forwarded to `f766e9b` (2023-05-27); patched
+  headers vendored at `include/tesla.hpp` + `include/stb_truetype.h`
 
 ## Deliverables
 
@@ -21,9 +23,8 @@
   `loadInitialGui`, `createUI` (hostname success/failure/empty, sys-ftpd probe),
   `update` frame heartbeat (every 600 frames), and `handleInput` (first call and
   every `keysDown` event), plus FTP probe warnings/info.
-- Not compiled in this environment: `DEVKITPRO`/devkitA64 is not installed.
-  Checks were manual review plus brace/paren balance; build on a devkitPro host
-  with `make`.
+- Build fix: `source/main.cpp` uses the modern libnx signatures
+  (`HidTouchState`, `HidAnalogStickState`, `.x`/`.y`).
 
 ### 2. Auto-update check
 
@@ -32,9 +33,9 @@
 - Added `scripts/check_updates.py`: read-only GitHub releases GET, compares
   `APP_VERSION` in `Makefile`; supports `--json`, `--fail-if-update`,
   `--log-file`, `--timeout`. `python3 -m py_compile` passed.
-- Live run: current `APP_VERSION` 1.0.1; upstream latest release 1.0.2
-  (published 2024-05-22T09:56:03Z); fork has no releases (HTTP 404 handled);
-  result `UPDATE AVAILABLE 1.0.1 -> 1.0.2`; exit 0.
+- Live run after version bump: current `APP_VERSION` 1.1.0; upstream latest
+  release 1.0.2 (published 2024-05-22T09:56:03Z); fork 404 handled pre-release;
+  result `up to date (1.1.0 >= 1.0.2)`; exit 0.
 
 ### 3. Fragmented encrypted GitHub PAT `.env` builder
 
@@ -49,10 +50,11 @@
 - Validation: fake-token round trip in loop scratch
   (`.multiloop/active/ftpd-ovl/logging-audit/pat-roundtrip`): `.env` contents
   matched, mode 600, `exec` env matched, wrong passphrase rejected, tampered
-  shard rejected. Real PAT stored encrypted (40 chars, value not printed);
-  `check` OK; `exec -- gh api user --jq .login` returned `Eldcerust`.
+  shard rejected. User-supplied PAT entered via Shell Yeah hidden prompt (93
+  chars, never printed/read); `check` OK; `exec -- gh api user --jq .login`
+  returned `Eldcerust`.
 - `.gitignore` additions: `.env`, `.env.*`, `!.env.example`, `.secrets/`,
-  `__pycache__/`, `*.pyc`.
+  `__pycache__/`, `*.pyc`, `build/`, `dist/`, `*.ovl`, `*.nacp`, `*.nro`.
 
 ### 4. FTP-enable root-cause diagnosis
 
@@ -89,6 +91,23 @@ via `PATCH repos/Eldcerust/sys-ftpd-ovl has_issues=true`):
 - #3 Add fragmented encrypted GitHub PAT store and .env builder —
   <https://github.com/Eldcerust/sys-ftpd-ovl/issues/3>
 
+## Build and release (1.1.0)
+
+- Headers: `include/tesla.hpp` + `include/stb_truetype.h` vendored from
+  `WerWolv/libtesla` master `f766e9b` with compatibility patches:
+  `ScissoringConfig()`/4-arg constructor added and font cache key computed with
+  `std::memcpy` (C++17/GCC 15, no strict-aliasing warning).
+- Built in `devkitpro/devkita64:20260219` (devkitA64 GCC 15.2.0, libnx) via
+  Docker mounted at `/work/sys-ftpd-ovl`: clean compile, zero warnings/errors.
+- Artifacts: `sys-ftpd-ovl.ovl` 352,312 bytes, SHA-256
+  `1ff38f8921032b1a32eebe7c410bdd53613c0277dee5268572eb11f7a67c40af`;
+  `sys-ftpd-ovl.nacp` 16,384 bytes; embedded log strings verified with
+  `strings`.
+- Install zip: `dist/sys-ftpd-ovl-1.1.0.zip` (159,286 bytes), SHA-256
+  `c3060cff52edc92a954ccb9430472c14cab249594e55f9e44f15a2701a0d0203`,
+  containing `switch/.overlays/sys-ftpd-ovl.ovl`; integrity test OK.
+- GitHub release `1.1.0` asset: <https://github.com/Eldcerust/sys-ftpd-ovl/releases/download/1.1.0/sys-ftpd-ovl-1.1.0.zip>
+
 ## Verification evidence
 
 - Multiloop lane `ftpd-ovl/logging-audit`: baseline 7 open items; progress
@@ -99,16 +118,14 @@ via `PATCH repos/Eldcerust/sys-ftpd-ovl has_issues=true`):
   scripts/pat_env_builder.py`; live update check; PAT builder round-trip and
   real store/check/exec; `git check-ignore` confirms `.env`, `.secrets/`, and
   `__pycache__/` are ignored.
-- Work committed on `logging-audit` and pushed to `origin`.
+- Work committed on `logging-audit`, merged to `master`, pushed to `origin`;
+  release tag `1.1.0` and asset zip published.
 
 ## Known limitations / follow-ups
 
-- No devkitPro toolchain here: no `.ovl` was produced or runtime-tested on a
-  Switch.
+- The `.ovl` was built cleanly but not runtime-tested on Switch hardware here.
 - The overlay still does not start/stop `sys-ftpd`; only diagnosis/probe/status
   was added. A control toggle would require porting the control path with
   explicit launch-result logging (see fix path in the diagnosis doc).
-- `Makefile APP_VERSION` is 1.0.1 while upstream has release tag 1.0.2; bump
-  when releasing this fork.
 - Encrypted PAT shards and the local passphrase key exist only on this host and
   are never committed.

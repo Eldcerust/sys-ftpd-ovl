@@ -5,7 +5,7 @@
 
 #include <cstring>
 
-#define OVL_VERSION "1.0.1"
+#define OVL_VERSION "1.1.0"
 #define SYSMODULE_PROGRAM_ID 0x420000000000000EULL
 #define FTP_CONFIG_PATH "sdmc:/config/sys-ftpd/config.ini"
 
@@ -194,7 +194,7 @@ class GuiTest : public tsl::Gui {
     	}
 
     	// Called once every frame to handle inputs not handled by other UI elements
-    	virtual bool handleInput(u64 keysDown, u64 keysHeld, touchPosition touchInput, JoystickPosition leftJoyStick, JoystickPosition rightJoyStick) override {
+    	virtual bool handleInput(u64 keysDown, u64 keysHeld, const HidTouchState &touchInput, HidAnalogStickState leftJoyStick, HidAnalogStickState rightJoyStick) override {
         	if (!m_inputCallbackSeen) {
             	m_inputCallbackSeen = true;
             	OVL_LOG_INFO("GuiTest::handleInput: first callback keysHeld=0x%016llX",
@@ -207,10 +207,10 @@ class GuiTest : public tsl::Gui {
 					static_cast<unsigned long long>(keysHeld),
 					static_cast<unsigned>(touchInput.x),
 					static_cast<unsigned>(touchInput.y),
-					static_cast<int>(leftJoyStick.dx),
-					static_cast<int>(leftJoyStick.dy),
-					static_cast<int>(rightJoyStick.dx),
-					static_cast<int>(rightJoyStick.dy));
+					static_cast<int>(leftJoyStick.x),
+					static_cast<int>(leftJoyStick.y),
+					static_cast<int>(rightJoyStick.x),
+					static_cast<int>(rightJoyStick.y));
         	}
 
         	return false;   // Return true here to singal the inputs have been consumed
